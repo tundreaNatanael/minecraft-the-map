@@ -302,6 +302,31 @@ export function MapScreen() {
           onPointerLeave={() => setCursor(null)}
           onKeyDown={onKeyDown}
         >
+          {/* Labels sit in their own layer under the pins, so a label never hides a neighbouring pin. */}
+          {size.width > 0 &&
+            clusters.map((c) => {
+              const shot = c.ids.length === 1 ? byId.get(c.ids[0]) : undefined
+              // The selected pin has its preview card instead of a label.
+              if (!shot || shot.id === selectedId) return null
+              const { left, top } = toScreen(view, size, c.x, c.z)
+              if (left < -260 || top < -40 || left > size.width + 40 || top > size.height + 40) return null
+              return (
+                <div
+                  key={shot.id}
+                  className={`pin-label${shot.id === hoveredId ? ' is-hot' : ''}`}
+                  style={{ transform: `translate(${left}px, ${top}px)` }}
+                  aria-hidden="true"
+                >
+                  <span className="pin-label__box">
+                    <span className="pin-label__title">{shot.name}</span>
+                    <span className="pin-label__coords">
+                      {formatBlock(shot.coords!.x)}, {formatBlock(shot.coords!.z)}
+                    </span>
+                  </span>
+                </div>
+              )
+            })}
+
           {size.width > 0 &&
             clusters.map((c) => {
               const { left, top } = toScreen(view, size, c.x, c.z)
@@ -348,11 +373,6 @@ export function MapScreen() {
                   onPointerLeave={() => setHoveredId(null)}
                 >
                   <span className="pin__dot" />
-                  {shot.id !== selectedId && (
-                    <span className="pin__label">
-                      {formatBlock(shot.coords!.x)}, {formatBlock(shot.coords!.z)}
-                    </span>
-                  )}
                 </button>
               )
             })}

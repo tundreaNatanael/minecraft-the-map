@@ -54,6 +54,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
+  z-index: 2;
   will-change: transform;
 }
 
@@ -90,32 +91,63 @@
     0 0 0 11px color-mix(in srgb, var(--pin) 22%, transparent);
 }
 
-.pin__label {
+/* Title and coordinates beside each pin. */
+
+.pin-label {
   position: absolute;
-  top: 100%;
-  left: 50%;
-  margin-top: -1px;
-  padding: 1px 5px;
-  border-radius: 5px;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.pin-label__box {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  display: grid;
+  justify-items: start;
+  padding: 2px 6px;
+  border-radius: 6px;
   background: color-mix(in srgb, var(--map-bg) 82%, transparent);
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.pin-label__title {
+  max-width: 168px;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.pin-label__coords {
   color: var(--text-dim);
   font-family: var(--font-mono);
   font-size: 11px;
-  white-space: nowrap;
-  transform: translateX(-50%);
-  pointer-events: none;
+}
+
+/* Hovering a pin lifts its label and shows the whole title, however long. */
+.pin-label.is-hot {
+  z-index: 1;
+}
+
+.pin-label.is-hot .pin-label__box {
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.pin-label.is-hot .pin-label__title {
+  max-width: none;
 }
 
 .pin:hover,
 .pin.is-hot {
-  z-index: 2;
-}
-
-.pin:hover .pin__label,
-.pin.is-hot .pin__label {
-  background: var(--surface-raised);
-  color: var(--text);
-  box-shadow: var(--shadow-sm);
+  z-index: 3;
 }
 
 .pin--cluster {
