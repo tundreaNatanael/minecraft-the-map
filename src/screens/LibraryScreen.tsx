@@ -43,7 +43,7 @@ export function LibraryScreen() {
     const list = shots.filter(matches[filter]).filter((s) => {
       if (!needle) return true
       const coords = s.coords ? `${Math.floor(s.coords.x)} ${Math.floor(s.coords.y)} ${Math.floor(s.coords.z)}` : ''
-      return `${s.name} ${s.fileName} ${coords}`.toLowerCase().includes(needle)
+      return `${s.name} ${s.description ?? ''} ${s.fileName} ${coords}`.toLowerCase().includes(needle)
     })
     const order: Record<Sort, (a: Shot, b: Shot) => number> = {
       newest: (a, b) => b.takenAt - a.takenAt,
@@ -89,7 +89,7 @@ export function LibraryScreen() {
             <Search size={15} aria-hidden="true" />
             <input
               type="search"
-              placeholder="Search name or coordinates"
+              placeholder="Search title, description or coordinates"
               aria-label="Search screenshots"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -163,6 +163,7 @@ function ShotCard({ shot }: { shot: Shot }) {
         <span className="card__name">{shot.name}</span>
         <span className="card__date">{formatDate(shot.takenAt)}</span>
       </span>
+      {shot.description && <span className="card__description">{shot.description}</span>}
     </button>
   )
 }

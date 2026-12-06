@@ -8,7 +8,11 @@ export type CoordSource = 'pixel-font' | 'ocr' | 'manual'
 export interface Shot {
   /** SHA-256 of the file, so the same screenshot is never stored twice. */
   id: string
+  /** The title the user gave it. Until they do, the file name without its extension. */
   name: string
+  description?: string
+  /** True from import until the user has given it a title in the "new screenshot" dialog. */
+  pendingDetails?: boolean
   fileName: string
   addedAt: number
   /** The file's last-modified time — for a screenshot, when it was taken. */

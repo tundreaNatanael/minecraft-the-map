@@ -1,6 +1,7 @@
 import { Images, ImagePlus, Map as MapIcon, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { NewShotDialog } from './components/NewShotDialog.tsx'
 import { ShotDialog } from './components/ShotDialog.tsx'
 import { pickFiles } from './lib/files.ts'
 import { useLibrary } from './lib/store.ts'
@@ -26,6 +27,7 @@ export default function App() {
         <DropTarget />
         <Notices />
         <ShotDialog />
+        <NewShotDialog />
       </div>
     </HashRouter>
   )

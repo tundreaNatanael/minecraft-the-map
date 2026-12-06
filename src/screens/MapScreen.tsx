@@ -530,6 +530,7 @@ function PinCard({ shot, thumb, position, size, onOpen, onClose }: PinCardProps)
         </button>
         <div className="pin-card__text">
           <div className="pin-card__name">{shot.name}</div>
+          {shot.description && <p className="pin-card__description">{shot.description}</p>}
           <dl className="coords">
             <div>
               <dt>X</dt>

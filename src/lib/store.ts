@@ -121,6 +121,7 @@ export const useLibrary = create<State>()((set, get) => {
         height: bitmap.height,
         bytes: file.size,
         status: 'scanning',
+        pendingDetails: true,
       }
       // Show the card straight away; the coordinates fill in when the scan ends.
       await db.addShot(shot, file, thumb)
@@ -129,10 +130,11 @@ export const useLibrary = create<State>()((set, get) => {
         thumbs: { ...s.thumbs, [id]: URL.createObjectURL(thumb) },
       }))
 
-      const scanned = applyScan(shot, await scanBitmap(bitmap))
+      const result = await scanBitmap(bitmap)
+      // The title dialog may have been filled in (or the shot discarded) while this ran.
       const current = get().shots.find((s) => s.id === id)
-      if (current) replaceShot({ ...scanned, name: current.name })
-      return scanned.coords ? 'located' : 'unlocated'
+      if (current) replaceShot(applyScan(current, result))
+      return result.readout ? 'located' : 'unlocated'
     } finally {
       bitmap.close()
     }

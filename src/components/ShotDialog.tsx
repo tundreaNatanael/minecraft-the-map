@@ -1,10 +1,10 @@
 import { Check, Copy, MapPin, RefreshCw, Trash2, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getOriginal } from '../lib/db.ts'
 import { formatBytes, formatDateTime, teleportText } from '../lib/format.ts'
 import { useLibrary } from '../lib/store.ts'
 import { dimensionOf, needsReview, type Coords, type Shot } from '../lib/types.ts'
+import { useOriginalUrl } from '../lib/useOriginalUrl.ts'
 import { DimensionSwitch } from './DimensionSwitch.tsx'
 
 /** Full-size view of one screenshot, with its coordinates and actions. */
@@ -41,24 +41,6 @@ export function ShotDialog() {
   )
 }
 
-function useOriginalUrl(id: string): string | undefined {
-  const [url, setUrl] = useState<string>()
-  useEffect(() => {
-    let alive = true
-    let created: string | undefined
-    void getOriginal(id).then((blob) => {
-      if (!alive || !blob) return
-      created = URL.createObjectURL(blob)
-      setUrl(created)
-    })
-    return () => {
-      alive = false
-      if (created) URL.revokeObjectURL(created)
-    }
-  }, [id])
-  return url
-}
-
 const asText = (value: number | undefined) => (value === undefined ? '' : String(Number(value.toFixed(3))))
 const asNumber = (text: string) => {
   const cleaned = text.trim().replace(',', '.').replace('−', '-')
@@ -75,6 +57,7 @@ function ShotDetails({ shot, onClose }: { shot: Shot; onClose: () => void }) {
   const original = useOriginalUrl(shot.id)
 
   const [name, setName] = useState(shot.name)
+  const [description, setDescription] = useState(shot.description ?? '')
   const [fields, setFields] = useState({ x: asText(shot.coords?.x), y: asText(shot.coords?.y), z: asText(shot.coords?.z) })
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -129,7 +112,8 @@ function ShotDetails({ shot, onClose }: { shot: Shot; onClose: () => void }) {
           <input
             className="shot__name"
             value={name}
-            aria-label="Name"
+            aria-label="Title"
+            maxLength={80}
             onChange={(event) => setName(event.target.value)}
             onBlur={() => {
               const next = name.trim() || shot.name
@@ -144,6 +128,21 @@ function ShotDetails({ shot, onClose }: { shot: Shot; onClose: () => void }) {
             <X size={18} />
           </button>
         </div>
+
+        <textarea
+          className="textarea shot__description"
+          rows={3}
+          maxLength={500}
+          placeholder="Add a description"
+          aria-label="Description"
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          onBlur={() => {
+            const next = description.trim()
+            setDescription(next)
+            if (next !== (shot.description ?? '')) updateShot(shot.id, { description: next || undefined })
+          }}
+        />
 
         <section className="shot__section">
           <h3>Coordinates</h3>

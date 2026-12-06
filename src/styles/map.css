@@ -217,6 +217,17 @@
   white-space: nowrap;
 }
 
+.pin-card__description {
+  display: -webkit-box;
+  margin-top: -4px;
+  overflow: hidden;
+  color: var(--text-dim);
+  font-size: 13px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
 .pin-card__actions {
   display: flex;
   gap: 6px;

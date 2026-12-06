@@ -27,7 +27,9 @@ npm run dev
   to rename it, correct or type in coordinates, change its dimension, or delete it.
 
 Add screenshots with the button, by dropping files anywhere on the window, or
-by pasting from the clipboard.
+by pasting from the clipboard. Each new screenshot opens a dialog asking for a
+title (required) and a description (optional) before it is saved; "Don't add"
+discards it instead.
 
 ## How coordinates are read
 

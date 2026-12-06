@@ -191,6 +191,18 @@
   font-size: 12.5px;
 }
 
+.card__description {
+  display: -webkit-box;
+  margin-top: -6px;
+  padding: 0 2px;
+  overflow: hidden;
+  color: var(--text-dim);
+  font-size: 13px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
 .library-empty {
   display: grid;
   justify-items: center;
