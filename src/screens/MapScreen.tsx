@@ -1,8 +1,11 @@
 import { Copy, Check, Maximize, Minus, Plus, ImagePlus, ArrowUpRight, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { BiomeLayer, BiomeReadout } from '../components/BiomeLayer.tsx'
 import { DimensionSwitch } from '../components/DimensionSwitch.tsx'
 import { MapGrid, RULER_LEFT, RULER_TOP } from '../components/MapGrid.tsx'
+import { SeedControl } from '../components/SeedControl.tsx'
+import { biomeWorld } from '../lib/biomes/world.ts'
 import { pickFiles } from '../lib/files.ts'
 import { blockOf, formatBlock, plural, teleportText } from '../lib/format.ts'
 import {
@@ -47,6 +50,7 @@ export function MapScreen() {
   const savedView = useLibrary((s) => s.views[s.dimension])
   const selectedId = useLibrary((s) => s.selectedId)
   const focusId = useLibrary((s) => s.focusId)
+  const world = useLibrary((s) => s.world)
   const setView = useLibrary((s) => s.setView)
   const setDimension = useLibrary((s) => s.setDimension)
   const select = useLibrary((s) => s.select)
@@ -63,6 +67,9 @@ export function MapScreen() {
     }),
     [frameSize],
   )
+
+  // The biomes behind the grid, once the world's seed is known.
+  const biomes = useMemo(() => (world.visible ? biomeWorld(world, dimension) : null), [world, dimension])
 
   const [cursor, setCursor] = useState<{ x: number; z: number } | null>(null)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
@@ -287,7 +294,8 @@ export function MapScreen() {
   return (
     <div className={`map-screen${listOpen ? ' is-list-open' : ''}`}>
       <div className="map-frame" ref={frameRef}>
-        <MapGrid view={view} size={frameSize} cursor={cursor} />
+        {biomes && <BiomeLayer world={biomes} view={view} size={size} />}
+        <MapGrid view={view} size={frameSize} cursor={cursor} overBiomes={biomes !== null} />
 
         <div
           ref={viewportRef}
@@ -390,6 +398,7 @@ export function MapScreen() {
 
           <div className="map-ui map-ui--top-left" data-map-ui>
             <DimensionSwitch value={dimension} counts={counts} onChange={setDimension} />
+            <SeedControl />
           </div>
 
           <div className="map-ui map-ui--bottom-left" data-map-ui>
@@ -400,6 +409,7 @@ export function MapScreen() {
               <span>
                 <b>Z</b> {formatBlock(readout.z)}
               </span>
+              {biomes && <BiomeReadout x={readout.x} z={readout.z} k={view.k} />}
             </div>
             <div className="scale-bar" style={{ width: scaleBlocks * view.k }}>
               <span>{plural(scaleBlocks, 'block')}</span>

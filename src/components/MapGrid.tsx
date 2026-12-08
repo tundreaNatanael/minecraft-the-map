@@ -12,6 +12,8 @@ interface Props {
   size: Size
   /** Cursor position in world coordinates, marked on the rulers. */
   cursor: { x: number; z: number } | null
+  /** Leave the map area see-through, for the biome layer underneath. */
+  overBiomes?: boolean
 }
 
 function cssColors(element: Element) {
@@ -22,6 +24,9 @@ function cssColors(element: Element) {
     grid: read('--map-grid'),
     gridStrong: read('--map-grid-strong'),
     axis: read('--map-axis'),
+    biomeGrid: read('--biome-grid'),
+    biomeGridStrong: read('--biome-grid-strong'),
+    biomeAxis: read('--biome-axis'),
     ruler: read('--ruler-bg'),
     rulerLine: read('--border'),
     label: read('--text-faint'),
@@ -32,7 +37,7 @@ function cssColors(element: Element) {
 }
 
 /** The coordinate grid and its rulers, drawn on a canvas behind the pins. */
-export function MapGrid({ view, size, cursor }: Props) {
+export function MapGrid({ view, size, cursor, overBiomes = false }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const themeTick = useThemeTick()
 
@@ -52,8 +57,12 @@ export function MapGrid({ view, size, cursor }: Props) {
     const sx = (x: number) => (x - view.x) * view.k + mapWidth / 2 + RULER_LEFT
     const sy = (z: number) => (z - view.z) * view.k + mapHeight / 2 + RULER_TOP
 
-    ctx.fillStyle = colors.background
-    ctx.fillRect(0, 0, size.width, size.height)
+    if (overBiomes) {
+      ctx.clearRect(0, 0, size.width, size.height)
+    } else {
+      ctx.fillStyle = colors.background
+      ctx.fillRect(0, 0, size.width, size.height)
+    }
 
     const step = niceStep(84 / view.k)
     const major = majorStep(step)
@@ -75,7 +84,11 @@ export function MapGrid({ view, size, cursor }: Props) {
       ctx.lineTo(x1, y1)
       ctx.stroke()
     }
-    const strokeFor = (v: number) => (v === 0 ? colors.axis : isMajor(v) ? colors.gridStrong : colors.grid)
+    // Over the biomes' colours the lines are dark in both themes.
+    const [axis, strong, faint] = overBiomes
+      ? [colors.biomeAxis, colors.biomeGridStrong, colors.biomeGrid]
+      : [colors.axis, colors.gridStrong, colors.grid]
+    const strokeFor = (v: number) => (v === 0 ? axis : isMajor(v) ? strong : faint)
 
     ctx.save()
     ctx.beginPath()
@@ -151,7 +164,7 @@ export function MapGrid({ view, size, cursor }: Props) {
     ctx.fillStyle = colors.label
     ctx.textAlign = 'center'
     ctx.fillText('X → Z ↓', RULER_LEFT / 2, RULER_TOP / 2 - 1)
-  }, [view, size, cursor, themeTick])
+  }, [view, size, cursor, overBiomes, themeTick])
 
   return <canvas ref={canvasRef} className="map-grid" aria-hidden="true" />
 }

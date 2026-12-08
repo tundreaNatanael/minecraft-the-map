@@ -21,6 +21,14 @@
   height: 100%;
 }
 
+/* The biomes sit under the grid canvas, which leaves the map area clear for them. */
+.map-biomes {
+  position: absolute;
+  top: 26px;
+  left: 54px;
+  image-rendering: pixelated;
+}
+
 .map-viewport {
   position: absolute;
   inset: 26px 0 0 54px;
@@ -277,7 +285,109 @@
 .map-ui--top-left {
   top: 12px;
   left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
   max-width: calc(100% - 24px);
+}
+
+/* Above the pin preview while the seed form is open. */
+.map-ui--top-left:has(.seed__panel) {
+  z-index: 6;
+}
+
+/* ── World seed ──────────────────────────────────────────────────────────── */
+
+.seed__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  max-width: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-md);
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.seed__button:hover,
+.seed__button[aria-expanded='true'] {
+  color: var(--text);
+}
+
+.seed__button.is-active svg:first-child {
+  color: var(--accent);
+}
+
+.seed__label {
+  color: var(--text-faint);
+}
+
+.seed__value {
+  max-width: 190px;
+  overflow: hidden;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+}
+
+.seed__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  display: grid;
+  gap: 14px;
+  width: min(312px, 100%);
+  padding: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
+  animation: card-in 0.16s ease-out;
+}
+
+.seed__input {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.seed__hint {
+  color: var(--text-dim);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.seed__hint code {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.seed__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.seed__check input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.seed__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
 }
 
 .map-ui--bottom-left {
@@ -310,6 +420,13 @@
 .readout b {
   color: var(--text-faint);
   font-weight: 600;
+}
+
+.readout__biome {
+  padding-left: 14px;
+  border-left: 1px solid var(--border);
+  font-family: var(--font-sans);
+  font-weight: 500;
 }
 
 .scale-bar {

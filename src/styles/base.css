@@ -32,6 +32,10 @@
   --map-grid-strong: rgb(52 66 58 / 0.16);
   --map-axis: rgb(52 66 58 / 0.5);
   --ruler-bg: #efece4;
+  /* Grid lines over the biome colours, which are the same in both themes. */
+  --biome-grid: rgb(12 24 18 / 0.13);
+  --biome-grid-strong: rgb(12 24 18 / 0.26);
+  --biome-axis: rgb(12 24 18 / 0.62);
 
   --shadow-sm: 0 1px 2px rgb(30 35 30 / 0.08);
   --shadow-md: 0 4px 14px rgb(30 35 30 / 0.1), 0 1px 3px rgb(30 35 30 / 0.08);

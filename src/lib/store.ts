@@ -3,6 +3,7 @@
  * state that should survive switching between the Map and Library screens.
  */
 import { create } from 'zustand'
+import { DEFAULT_WORLD, type WorldSettings } from './biomes/world.ts'
 import * as db from './db.ts'
 import { plural, stripExtension } from './format.ts'
 import { hashFile, makeThumbnail, scanBitmap, type ScanResult } from './scan.ts'
@@ -39,6 +40,8 @@ interface State {
   selectedId: string | null
   /** Set by "Show on map": the map flies to this shot when it next renders. */
   focusId: string | null
+  /** The seed and version the biomes behind the map are generated from. */
+  world: WorldSettings
 
   init: () => Promise<void>
   addFiles: (files: File[]) => void
@@ -52,7 +55,21 @@ interface State {
   select: (id: string | null) => void
   focusOnMap: (id: string) => void
   clearFocus: () => void
+  setWorld: (patch: Partial<WorldSettings>) => void
   dismissToast: (id: number) => void
+}
+
+const WORLD_KEY = 'minecraft-the-map:world'
+
+/** The seed is a small setting rather than library data, so it lives in localStorage. */
+function loadWorld(): WorldSettings {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(WORLD_KEY) ?? 'null')
+    if (saved && typeof saved === 'object') return { ...DEFAULT_WORLD, ...saved }
+  } catch {
+    /* storage unavailable or not ours */
+  }
+  return DEFAULT_WORLD
 }
 
 const IMAGE_FILE = /\.(png|jpe?g|webp|avif|gif|bmp)$/i
@@ -184,6 +201,7 @@ export const useLibrary = create<State>()((set, get) => {
     views: {},
     selectedId: null,
     focusId: null,
+    world: loadWorld(),
 
     init: async () => {
       if (get().ready) return
@@ -270,6 +288,15 @@ export const useLibrary = create<State>()((set, get) => {
       set({ focusId: id, dimension: dimensionOf(shot), selectedId: id, openShotId: null })
     },
     clearFocus: () => set({ focusId: null }),
+    setWorld: (patch) => {
+      const world = { ...get().world, ...patch }
+      set({ world })
+      try {
+        localStorage.setItem(WORLD_KEY, JSON.stringify(world))
+      } catch {
+        /* storage unavailable: the seed just won't be remembered */
+      }
+    },
     dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   }
 })
